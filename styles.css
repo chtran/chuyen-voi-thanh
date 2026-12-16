@@ -556,6 +556,61 @@ input[type="range"] {
   font-style: italic;
 }
 
+.chapter-content a.fn-ref {
+  text-decoration: none;
+  color: var(--accent);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.chapter-content a.fn-ref:hover,
+.chapter-content a.fn-ref:focus-visible {
+  background: var(--accent-soft);
+}
+
+.chapter-content a.fn-back {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--accent);
+  text-decoration: none;
+  font-style: normal;
+  font-weight: 600;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.chapter-content a.fn-back:hover {
+  background: var(--accent-soft);
+}
+
+@keyframes fnFlash {
+  0% { background: var(--accent-soft); }
+  100% { background: transparent; }
+}
+
+.chapter-content .fn-flash {
+  border-radius: 6px;
+  animation: fnFlash 1.8s ease-out;
+}
+
+.chapter-content sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--accent);
+  font-weight: 600;
+  margin-left: 1px;
+}
+
+.chapter-content .scene-divider {
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 1.15em;
+  letter-spacing: 0.35em;
+  margin: 1.6em 0;
+  user-select: none;
+}
+
 .chapter-content p.signature {
   text-indent: 0;
   text-align: right;

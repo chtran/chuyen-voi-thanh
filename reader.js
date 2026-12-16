@@ -232,25 +232,63 @@
     }
   }
 
-  function showCover() {
+  function showCover(pushHash = true) {
     closeAllOverlays();
     readerView.classList.add('hidden');
     coverView.classList.remove('hidden');
     renderCover();
+    document.title = `${book.title} — ${book.author}`;
+    if (pushHash && window.location.hash) {
+      history.pushState({ view: 'cover' }, '', window.location.pathname + window.location.search);
+    }
     window.scrollTo(0, 0);
   }
 
-  function openReader(sectionIdx, ratio = 0, highlightBlockIdx = null) {
+  function openReader(sectionIdx, ratio = 0, highlightBlockIdx = null, pushHash = true) {
     coverView.classList.add('hidden');
     readerView.classList.remove('hidden');
     setHUD(false);
-    loadSection(sectionIdx, ratio, highlightBlockIdx);
+    loadSection(sectionIdx, ratio, highlightBlockIdx, pushHash);
+  }
+
+  const SUPER_TO_NUM = { '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+
+  function jumpToElement(el) {
+    if (!el) return;
+    if (settings.mode === 'paginated') {
+      const blk = el.closest('[data-block-idx]');
+      if (blk) jumpToBlockPaginated(Number(blk.dataset.blockIdx));
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    el.classList.remove('fn-flash');
+    void el.offsetWidth;
+    el.classList.add('fn-flash');
   }
 
   // ================= SECTION RENDERING =================
-  function loadSection(idx, ratio = 0, highlightBlockIdx = null) {
+  function loadSection(idx, ratio = 0, highlightBlockIdx = null, pushHash = true) {
     currentSectionIdx = Math.max(0, Math.min(idx, book.sections.length - 1));
     const sec = book.sections[currentSectionIdx];
+    const shortTitleForDoc = formatSecShort(sec);
+    document.title = `${shortTitleForDoc} — ${book.title}`;
+    if (pushHash && window.location.hash !== `#${sec.id}`) {
+      history.pushState({ sectionId: sec.id }, '', `#${sec.id}`);
+    }
+
+    const fnBlock = sec.blocks.find((x) => x.type === 'footnotes');
+    const totalFootnotes = fnBlock && fnBlock.items ? fnBlock.items.length : 0;
+    let fnRefCounter = 0;
+
+    function linkifyFootnotes(rawHtml) {
+      if (!totalFootnotes || !rawHtml) return rawHtml;
+      return rawHtml.replace(/<sup>(\d+)<\/sup>|([¹²³⁴⁵⁶⁷⁸⁹])/g, (match, dig, uni) => {
+        fnRefCounter += 1;
+        const targetIdx = Math.min(fnRefCounter, totalFootnotes);
+        const label = dig || SUPER_TO_NUM[uni] || String(targetIdx);
+        return `<a class="fn-ref" id="fnref-${sec.id}-${targetIdx}" href="#${sec.id}-fn-${targetIdx}" data-fn-target="${targetIdx}" title="Xem chú thích ${targetIdx}"><sup>${label}</sup></a>`;
+      });
+    }
 
     // Build DOM
     const frag = document.createDocumentFragment();
@@ -289,6 +327,11 @@
       if (b.type === 'h2') {
         el = document.createElement('h2');
         el.textContent = b.text;
+      } else if (b.type === 'divider') {
+        el = document.createElement('div');
+        el.className = 'scene-divider';
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = b.text || '•';
       } else if (b.type === 'illustration') {
         el = document.createElement('figure');
         el.className = 'book-illustration';
@@ -307,14 +350,14 @@
         const itemsHTML = (b.items || [])
           .map(
             (fn, idx) =>
-              `<li><span class="fn-idx">${idx + 1}.</span> ${escapeHTML(fn.text)} <span class="fn-page">(tr. ${fn.page})</span></li>`
+              `<li id="fn-${sec.id}-${idx + 1}"><span class="fn-idx">${idx + 1}.</span> ${escapeHTML(fn.text)} <span class="fn-page">(tr. ${fn.page})</span> <a class="fn-back" href="#${sec.id}" data-fn-back="${idx + 1}" title="Quay lại vị trí đọc" aria-label="Quay lại vị trí đọc">↩</a></li>`
           )
           .join('');
         el.innerHTML = `<div class="footnotes-rule"></div><h3 class="footnotes-heading">Chú thích</h3><ul class="footnotes-list">${itemsHTML}</ul>`;
       } else if (b.type === 'quote') {
         el = document.createElement('blockquote');
         const p = document.createElement('p');
-        p.innerHTML = b.html || escapeHTML(b.text);
+        p.innerHTML = linkifyFootnotes(b.html || escapeHTML(b.text));
         el.appendChild(p);
       } else if (b.type === 'ornament') {
         el = document.createElement('p');
@@ -328,7 +371,7 @@
       } else if (b.type === 'dialogue') {
         el = document.createElement('p');
         el.className = 'dialogue' + (b.italic ? ' italic-block' : '');
-        el.innerHTML = b.html || escapeHTML(b.text);
+        el.innerHTML = linkifyFootnotes(b.html || escapeHTML(b.text));
       } else {
         el = document.createElement('p');
         const cls = [];
@@ -336,7 +379,7 @@
         else if (b.noIndent) cls.push('no-indent');
         if (b.italic) cls.push('italic-block');
         if (cls.length) el.className = cls.join(' ');
-        el.innerHTML = b.html || escapeHTML(b.text);
+        el.innerHTML = linkifyFootnotes(b.html || escapeHTML(b.text));
       }
       el.dataset.blockIdx = String(bIdx);
       frag.appendChild(el);
@@ -889,9 +932,69 @@
     applySettings();
   });
 
+  // Footnote link click delegation (jump to footnote & back)
+  chapterContent.addEventListener('click', (e) => {
+    const ref = e.target.closest('a.fn-ref');
+    if (ref) {
+      e.preventDefault();
+      e.stopPropagation();
+      const sec = book.sections[currentSectionIdx];
+      const n = ref.dataset.fnTarget;
+      const target = document.getElementById(`fn-${sec.id}-${n}`);
+      if (target) {
+        history.pushState({ sectionId: sec.id, fnIdx: n, fromRef: ref.id }, '', `#${sec.id}-fn-${n}`);
+        jumpToElement(target);
+      }
+      return;
+    }
+    const back = e.target.closest('a.fn-back');
+    if (back) {
+      e.preventDefault();
+      e.stopPropagation();
+      const sec = book.sections[currentSectionIdx];
+      const n = back.dataset.fnBack;
+      const refEl = document.getElementById(`fnref-${sec.id}-${n}`);
+      if (refEl) {
+        history.pushState({ sectionId: sec.id }, '', `#${sec.id}`);
+        jumpToElement(refEl);
+      }
+    }
+  });
+
+  // URL hash navigation & browser Back/Forward support
+  function navigateFromHash() {
+    const raw = (window.location.hash || '').replace(/^#/, '').trim();
+    if (!raw || raw === 'cover') {
+      if (!readerView.classList.contains('hidden')) showCover(false);
+      return;
+    }
+    const fnMatch = raw.match(/^([a-z0-9-]+)-fn-(\d+)$/);
+    const secId = fnMatch ? fnMatch[1] : raw;
+    const fnNum = fnMatch ? fnMatch[2] : null;
+    const secIdx = book.sections.findIndex((s) => s.id === secId);
+    if (secIdx < 0) return;
+
+    const alreadyOpen = !readerView.classList.contains('hidden') && currentSectionIdx === secIdx;
+    if (!alreadyOpen) {
+      openReader(secIdx, 0, null, false);
+    }
+    if (fnNum) {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(`fn-${secId}-${fnNum}`);
+        if (target) jumpToElement(target);
+      });
+    }
+  }
+
+  window.addEventListener('popstate', navigateFromHash);
+  window.addEventListener('hashchange', navigateFromHash);
+
   // ================= INIT =================
   applySettings();
   renderCover();
   renderTOC();
   renderBookmarks();
+  if (window.location.hash) {
+    navigateFromHash();
+  }
 })();
