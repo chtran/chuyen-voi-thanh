@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f4ecd8" id="meta-theme-color" />
+  <title>Chuyện Với Thanh — Nguyễn Thành Nam</title>
+  <meta name="description" content="Chuyện Với Thanh — Lời kể mới về ánh sáng. Tác giả: Nguyễn Thành Nam. Giao diện đọc sách di động kiểu Kindle." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ================= COVER / LIBRARY VIEW ================= -->
+  <section id="cover-view" class="cover-view">
+    <div class="cover-inner">
+      <div class="cover-art-wrap">
+        <img src="cover.jpg" alt="Bìa sách Chuyện Với Thanh — Nguyễn Thành Nam" class="cover-art" />
+      </div>
+      <div class="cover-meta">
+        <p class="cover-author">NGUYỄN THÀNH NAM</p>
+        <h1 class="cover-title">Chuyện Với Thanh</h1>
+        <p class="cover-subtitle">Lời kể mới về ánh sáng</p>
+        <p class="cover-pub">Ghi chép · Nhà xuất bản Hội Nhà văn</p>
+
+        <div class="cover-actions">
+          <button id="btn-start-reading" class="btn-primary">
+            <span id="btn-start-label">Bắt đầu đọc</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button id="btn-cover-toc" class="btn-secondary">Mục lục</button>
+        </div>
+
+        <div id="cover-progress-wrap" class="cover-progress hidden">
+          <div class="cover-progress-row">
+            <span id="cover-progress-chapter"></span>
+            <span id="cover-progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="cover-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="cover-quotes" id="cover-quotes"></div>
+
+        <details class="cover-about">
+          <summary>Về tác giả &amp; cảm hứng viết sách</summary>
+          <div id="cover-about-body" class="cover-about-body"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= READER VIEW ================= -->
+  <div id="reader-view" class="reader-view hidden">
+    <!-- Top HUD -->
+    <header id="top-bar" class="hud-bar top-bar" aria-label="Thanh điều hướng trên">
+      <div class="hud-left">
+        <button id="btn-back-cover" class="icon-btn" title="Trang bìa" aria-label="Trang bìa">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button id="btn-toc" class="icon-btn" title="Mục lục" aria-label="Mục lục">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="hud-title" id="hud-chapter-title">Chuyện Với Thanh</div>
+
+      <div class="hud-right">
+        <button id="btn-search" class="icon-btn" title="Tìm kiếm" aria-label="Tìm kiếm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <button id="btn-bookmark" class="icon-btn" title="Đánh dấu trang" aria-label="Đánh dấu trang">
+          <svg id="icon-bookmark-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn aa-btn" title="Cài đặt hiển thị" aria-label="Cài đặt hiển thị">Aa</button>
+      </div>
+    </header>
+
+    <!-- Persistent Subtle Running Header (visible when HUD hidden) -->
+    <div id="running-header" class="running-header">
+      <span id="running-book-title">Chuyện Với Thanh</span>
+      <span id="running-chapter-label"></span>
+    </div>
+
+    <!-- Reading Canvas -->
+    <main id="reader-stage" class="reader-stage" tabindex="0">
+      <article id="chapter-content" class="chapter-content"></article>
+
+      <!-- Scroll-mode chapter footer navigation -->
+      <nav id="chapter-footer-nav" class="chapter-footer-nav">
+        <button id="btn-prev-chapter" class="chapter-nav-btn">
+          <span class="nav-dir">← Chương trước</span>
+          <span id="prev-chapter-name" class="nav-name"></span>
+        </button>
+        <button id="btn-next-chapter" class="chapter-nav-btn next">
+          <span class="nav-dir">Chương tiếp →</span>
+          <span id="next-chapter-name" class="nav-name"></span>
+        </button>
+      </nav>
+    </main>
+
+    <!-- Page-mode tap zones (only active in paginated mode) -->
+    <div id="tap-zones" class="tap-zones hidden" aria-hidden="true">
+      <div class="tap-zone tap-prev" id="tap-prev"></div>
+      <div class="tap-zone tap-center" id="tap-center"></div>
+      <div class="tap-zone tap-next" id="tap-next"></div>
+    </div>
+
+    <!-- Persistent Subtle Running Footer (visible when HUD hidden) -->
+    <div id="running-footer" class="running-footer">
+      <span id="running-time-left"></span>
+      <span id="running-page-info"></span>
+    </div>
+
+    <!-- Bottom HUD -->
+    <footer id="bottom-bar" class="hud-bar bottom-bar" aria-label="Thanh tiến độ đọc">
+      <div class="scrubber-meta">
+        <span id="hud-progress-left">Chương 1</span>
+        <span id="hud-progress-right">0%</span>
+      </div>
+      <div class="scrubber-row">
+        <button id="hud-prev-btn" class="mini-nav-btn" aria-label="Trước">‹</button>
+        <input type="range" id="progress-slider" min="0" max="100" value="0" step="1" aria-label="Tiến độ đọc" />
+        <button id="hud-next-btn" class="mini-nav-btn" aria-label="Sau">›</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= OVERLAY BACKDROP ================= -->
+  <div id="backdrop" class="backdrop hidden"></div>
+
+  <!-- ================= TOC & BOOKMARKS DRAWER ================= -->
+  <aside id="toc-drawer" class="drawer left-drawer hidden" aria-label="Mục lục và Đánh dấu">
+    <div class="drawer-header">
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="toc">Mục lục</button>
+        <button class="drawer-tab" data-tab="bookmarks">Đánh dấu <span id="bookmark-count" class="badge">0</span></button>
+      </div>
+      <button class="icon-btn close-drawer" data-close="toc-drawer" aria-label="Đóng">✕</button>
+    </div>
+    <div id="toc-panel" class="drawer-body"></div>
+    <div id="bookmarks-panel" class="drawer-body hidden"></div>
+  </aside>
+
+  <!-- ================= SEARCH DRAWER ================= -->
+  <aside id="search-drawer" class="drawer right-drawer hidden" aria-label="Tìm kiếm trong sách">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Tìm kiếm</h2>
+      <button class="icon-btn close-drawer" data-close="search-drawer" aria-label="Đóng">✕</button>
+    </div>
+    <div class="search-box-wrap">
+      <input type="search" id="search-input" class="search-input" placeholder="Tìm từ khóa, nhân vật (có dấu hoặc không dấu)..." autocomplete="off" />
+      <p id="search-status" class="search-status">Nhập ít nhất 2 ký tự để tìm trong toàn bộ cuốn sách.</p>
+    </div>
+    <div id="search-results" class="drawer-body search-results"></div>
+  </aside>
+
+  <!-- ================= APPEARANCE (Aa) SHEET ================= -->
+  <aside id="settings-sheet" class="bottom-sheet hidden" aria-label="Cài đặt hiển thị">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Hiển thị &amp; Đọc sách</h2>
+      <button class="icon-btn close-drawer" data-close="settings-sheet" aria-label="Đóng">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- Theme -->
+      <div class="setting-group">
+        <span class="setting-label">Màu nền</span>
+        <div class="theme-pills">
+          <button class="theme-pill" data-theme="light"><span class="swatch swatch-light"></span>Sáng</button>
+          <button class="theme-pill" data-theme="sepia"><span class="swatch swatch-sepia"></span>Giấy cũ</button>
+          <button class="theme-pill" data-theme="dim"><span class="swatch swatch-dim"></span>Xám</button>
+          <button class="theme-pill" data-theme="dark"><span class="swatch swatch-dark"></span>Đêm</button>
+        </div>
+      </div>
+
+      <!-- Reading Mode -->
+      <div class="setting-group">
+        <span class="setting-label">Chế độ đọc</span>
+        <div class="segmented" id="mode-segmented">
+          <button class="seg-btn active" data-mode="scroll">Cuộn dọc</button>
+          <button class="seg-btn" data-mode="paginated">Lật trang (Kindle)</button>
+        </div>
+      </div>
+
+      <!-- Font Family -->
+      <div class="setting-group">
+        <span class="setting-label">Phông chữ</span>
+        <div class="segmented" id="font-segmented">
+          <button class="seg-btn active" data-font="lora" style="font-family: 'Lora', serif">Lora</button>
+          <button class="seg-btn" data-font="newsreader" style="font-family: 'Newsreader', serif">Newsreader</button>
+          <button class="seg-btn" data-font="sans" style="font-family: 'Be Vietnam Pro', sans-serif">Be Vietnam</button>
+        </div>
+      </div>
+
+      <!-- Font Size -->
+      <div class="setting-group">
+        <div class="setting-row">
+          <span class="setting-label">Cỡ chữ</span>
+          <span id="font-size-val" class="setting-val">18px</span>
+        </div>
+        <div class="stepper-row">
+          <button id="btn-font-dec" class="stepper-btn" aria-label="Giảm cỡ chữ">A−</button>
+          <input type="range" id="font-size-slider" min="14" max="28" step="1" value="18" />
+          <button id="btn-font-inc" class="stepper-btn" aria-label="Tăng cỡ chữ">A+</button>
+        </div>
+      </div>
+
+      <!-- Line Height & Alignment -->
+      <div class="setting-group two-col">
+        <div>
+          <span class="setting-label">Giãn dòng</span>
+          <div class="segmented" id="leading-segmented">
+            <button class="seg-btn" data-leading="1.55">Gọn</button>
+            <button class="seg-btn active" data-leading="1.75">Vừa</button>
+            <button class="seg-btn" data-leading="2.0">Thoáng</button>
+          </div>
+        </div>
+        <div>
+          <span class="setting-label">Căn lề</span>
+          <div class="segmented" id="align-segmented">
+            <button class="seg-btn active" data-align="justify">Đều 2 bên</button>
+            <button class="seg-btn" data-align="left">Trái</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="book-data.js"></script>
+  <script src="reader.js"></script>
+</body>
+</html>
