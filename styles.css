@@ -552,6 +552,106 @@ input[type="range"] {
   padding-left: 0.2em;
 }
 
+.chapter-content p.italic-block {
+  font-style: italic;
+}
+
+.chapter-content p.signature {
+  text-indent: 0;
+  text-align: right;
+  font-weight: 700;
+  margin-top: 1.4em;
+  margin-bottom: 1.6em;
+}
+
+/* Poetry / Verse stanzas */
+.chapter-content .verse {
+  margin: 1.15em 0 1.25em 1.6em;
+  font-style: italic;
+  text-align: left;
+  line-height: 1.62;
+  break-inside: avoid;
+}
+
+.chapter-content .verse-line {
+  display: block;
+}
+
+/* Book Ink Illustrations (theme-aware paper blend!) */
+.chapter-content .book-illustration {
+  margin: 1.6em auto 2em;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.chapter-content .book-illustration img {
+  max-width: min(320px, 78%);
+  max-height: 360px;
+  width: auto;
+  height: auto;
+  display: inline-block;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+
+html[data-theme="dim"] .chapter-content .book-illustration img,
+html[data-theme="dark"] .chapter-content .book-illustration img {
+  filter: invert(1) brightness(0.86);
+  mix-blend-mode: screen;
+  opacity: 0.88;
+}
+
+/* Footnotes block (Chú thích) */
+.chapter-content .footnotes-box {
+  margin-top: 2.4em;
+  padding-top: 0.6em;
+  font-size: 0.84em;
+  line-height: 1.58;
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.chapter-content .footnotes-rule {
+  width: 96px;
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 12px;
+}
+
+.chapter-content .footnotes-heading {
+  font-family: var(--font-sans);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 0 10px;
+}
+
+.chapter-content .footnotes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.chapter-content .footnotes-list li {
+  margin-bottom: 0.7em;
+  font-style: italic;
+}
+
+.chapter-content .fn-idx {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 4px;
+}
+
+.chapter-content .fn-page {
+  font-style: normal;
+  font-size: 0.88em;
+  color: var(--ink-faint);
+}
+
 .chapter-content h2 {
   font-family: var(--font-serif-lora);
   font-size: 1.22em;

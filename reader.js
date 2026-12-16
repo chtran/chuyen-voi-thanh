@@ -289,10 +289,32 @@
       if (b.type === 'h2') {
         el = document.createElement('h2');
         el.textContent = b.text;
+      } else if (b.type === 'illustration') {
+        el = document.createElement('figure');
+        el.className = 'book-illustration';
+        el.innerHTML = `<img src="${escapeHTML(b.src)}" alt="Minh họa Chuyện Với Thanh" loading="lazy" />`;
+      } else if (b.type === 'verse') {
+        el = document.createElement('div');
+        el.className = 'verse';
+        el.innerHTML = (b.lines || []).map((ln) => `<span class="verse-line">${escapeHTML(ln)}</span>`).join('');
+      } else if (b.type === 'signature') {
+        el = document.createElement('p');
+        el.className = 'signature';
+        el.innerHTML = b.html || `<strong>${escapeHTML(b.text)}</strong>`;
+      } else if (b.type === 'footnotes') {
+        el = document.createElement('aside');
+        el.className = 'footnotes-box';
+        const itemsHTML = (b.items || [])
+          .map(
+            (fn, idx) =>
+              `<li><span class="fn-idx">${idx + 1}.</span> ${escapeHTML(fn.text)} <span class="fn-page">(tr. ${fn.page})</span></li>`
+          )
+          .join('');
+        el.innerHTML = `<div class="footnotes-rule"></div><h3 class="footnotes-heading">Chú thích</h3><ul class="footnotes-list">${itemsHTML}</ul>`;
       } else if (b.type === 'quote') {
         el = document.createElement('blockquote');
         const p = document.createElement('p');
-        p.textContent = b.text;
+        p.innerHTML = b.html || escapeHTML(b.text);
         el.appendChild(p);
       } else if (b.type === 'ornament') {
         el = document.createElement('p');
@@ -305,13 +327,16 @@
         el.innerHTML = `<span class="bio-num">${b.num}.</span> <span class="bio-name">${escapeHTML(b.name)}</span> ${escapeHTML(b.text)}`;
       } else if (b.type === 'dialogue') {
         el = document.createElement('p');
-        el.className = 'dialogue';
-        el.textContent = b.text;
+        el.className = 'dialogue' + (b.italic ? ' italic-block' : '');
+        el.innerHTML = b.html || escapeHTML(b.text);
       } else {
         el = document.createElement('p');
-        if (b.dropcap) el.className = 'dropcap';
-        else if (b.noIndent) el.className = 'no-indent';
-        el.textContent = b.text;
+        const cls = [];
+        if (b.dropcap) cls.push('dropcap');
+        else if (b.noIndent) cls.push('no-indent');
+        if (b.italic) cls.push('italic-block');
+        if (cls.length) el.className = cls.join(' ');
+        el.innerHTML = b.html || escapeHTML(b.text);
       }
       el.dataset.blockIdx = String(bIdx);
       frag.appendChild(el);
