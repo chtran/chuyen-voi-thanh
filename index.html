@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Chuyện Với Thanh" />
   <meta name="theme-color" content="#f4ecd8" id="meta-theme-color" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <title>Chuyện Với Thanh — Nguyễn Thành Nam</title>
   <meta name="description" content="Chuyện Với Thanh — Lời kể mới về ánh sáng. Tác giả: Nguyễn Thành Nam. Giao diện đọc sách di động kiểu Kindle." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,6 +35,10 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
           <button id="btn-cover-toc" class="btn-secondary">Mục lục</button>
+          <button id="btn-offline" class="btn-secondary btn-offline" type="button">
+            <svg id="icon-offline-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="btn-offline-label">Lưu đọc offline</span>
+          </button>
         </div>
 
         <div id="cover-progress-wrap" class="cover-progress hidden">
@@ -228,6 +235,19 @@
             <button class="seg-btn" data-align="left">Trái</button>
           </div>
         </div>
+      </div>
+
+      <!-- Offline Reading -->
+      <div id="offline-setting-group" class="setting-group offline-setting">
+        <div class="setting-row">
+          <span class="setting-label">Đọc offline (trên máy bay)</span>
+          <span id="offline-status-badge" class="setting-val">Đang kiểm tra...</span>
+        </div>
+        <div class="offline-actions">
+          <button id="btn-settings-offline" class="offline-action-btn" type="button">Lưu toàn bộ sách (~2,6 MB)</button>
+          <button id="btn-settings-offline-clear" class="offline-clear-btn hidden" type="button">Xóa</button>
+        </div>
+        <p class="offline-hint">Mẹo iPhone/iPad: Thêm trang vào Màn hình chính (Chia sẻ → Thêm vào MH chính) để Safari không tự xóa dữ liệu offline.</p>
       </div>
     </div>
   </aside>

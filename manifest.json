@@ -1,0 +1,25 @@
+{
+  "name": "Chuyện Với Thanh — Nguyễn Thành Nam",
+  "short_name": "Chuyện Với Thanh",
+  "description": "Chuyện Với Thanh — Lời kể mới về ánh sáng. Giao diện đọc sách di động kiểu Kindle, hỗ trợ đọc offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4ecd8",
+  "theme_color": "#f4ecd8",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

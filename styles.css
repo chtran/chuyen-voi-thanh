@@ -1260,6 +1260,82 @@ html[data-theme="dark"] .chapter-content .book-illustration img {
   font-size: 14px;
 }
 
+/* Offline button & settings */
+.btn-offline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.btn-offline.is-ready {
+  border-color: rgba(46, 125, 50, 0.38);
+  color: #2e7d32;
+}
+
+html[data-theme="dim"] .btn-offline.is-ready,
+html[data-theme="dark"] .btn-offline.is-ready {
+  border-color: rgba(129, 199, 132, 0.35);
+  color: #81c784;
+}
+
+.btn-offline:disabled,
+.offline-action-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.offline-setting {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.offline-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.offline-action-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.offline-action-btn.is-ready {
+  border-color: rgba(46, 125, 50, 0.38);
+  color: #2e7d32;
+}
+
+html[data-theme="dim"] .offline-action-btn.is-ready,
+html[data-theme="dark"] .offline-action-btn.is-ready {
+  border-color: rgba(129, 199, 132, 0.35);
+  color: #81c784;
+}
+
+.offline-clear-btn {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.offline-hint {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
 /* Highlight flash on search jump */
 .search-flash {
   animation: flashBg 2s ease;

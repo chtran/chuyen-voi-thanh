@@ -989,11 +989,175 @@
   window.addEventListener('popstate', navigateFromHash);
   window.addEventListener('hashchange', navigateFromHash);
 
+  // ================= OFFLINE / PWA SUPPORT =================
+  const btnOffline = $('btn-offline');
+  const btnOfflineLabel = $('btn-offline-label');
+  const iconOfflineSvg = $('icon-offline-svg');
+  const offlineSettingGroup = $('offline-setting-group');
+  const offlineStatusBadge = $('offline-status-badge');
+  const btnSettingsOffline = $('btn-settings-offline');
+  const btnSettingsOfflineClear = $('btn-settings-offline-clear');
+
+  const SVG_DOWNLOAD =
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>';
+  const SVG_CHECK = '<polyline points="20 6 9 17 4 12"/>';
+
+  let offlineReady = false;
+  let offlineBusy = false;
+
+  function setOfflineUI(state, detail) {
+    if (!btnOffline || !btnSettingsOffline) return;
+    if (state === 'unsupported') {
+      btnOffline.classList.add('hidden');
+      if (offlineSettingGroup) offlineSettingGroup.classList.add('hidden');
+      return;
+    }
+
+    if (state === 'loading') {
+      offlineBusy = true;
+      btnOffline.disabled = true;
+      btnSettingsOffline.disabled = true;
+      btnOffline.classList.remove('is-ready');
+      btnSettingsOffline.classList.remove('is-ready');
+      const label = detail || 'Đang lưu offline...';
+      btnOfflineLabel.textContent = label;
+      btnSettingsOffline.textContent = label;
+      if (offlineStatusBadge) offlineStatusBadge.textContent = 'Đang tải...';
+      return;
+    }
+
+    offlineBusy = false;
+    btnOffline.disabled = false;
+    btnSettingsOffline.disabled = false;
+
+    if (state === 'ready') {
+      offlineReady = true;
+      btnOffline.classList.add('is-ready');
+      btnSettingsOffline.classList.add('is-ready');
+      if (iconOfflineSvg) iconOfflineSvg.innerHTML = SVG_CHECK;
+      btnOfflineLabel.textContent = 'Sẵn sàng đọc offline';
+      btnSettingsOffline.textContent = 'Cập nhật bản offline';
+      if (offlineStatusBadge) offlineStatusBadge.textContent = 'Đã lưu';
+      if (btnSettingsOfflineClear) btnSettingsOfflineClear.classList.remove('hidden');
+    } else {
+      offlineReady = false;
+      btnOffline.classList.remove('is-ready');
+      btnSettingsOffline.classList.remove('is-ready');
+      if (iconOfflineSvg) iconOfflineSvg.innerHTML = SVG_DOWNLOAD;
+      btnOfflineLabel.textContent = 'Lưu đọc offline';
+      btnSettingsOffline.textContent = 'Lưu toàn bộ sách (~2,6 MB)';
+      if (offlineStatusBadge) offlineStatusBadge.textContent = 'Chưa lưu';
+      if (btnSettingsOfflineClear) btnSettingsOfflineClear.classList.add('hidden');
+    }
+  }
+
+  async function sendSWMessage(payload) {
+    const reg = await navigator.serviceWorker.ready;
+    const worker = reg.active || navigator.serviceWorker.controller;
+    if (!worker) throw new Error('Service Worker chưa sẵn sàng');
+    return new Promise((resolve, reject) => {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => reject(new Error('Hết thời gian chờ')), 60000);
+      channel.port1.onmessage = (event) => {
+        clearTimeout(timer);
+        resolve(event.data);
+      };
+      worker.postMessage(payload, [channel.port2]);
+    });
+  }
+
+  async function refreshOfflineStatus() {
+    try {
+      const status = await sendSWMessage({ type: 'CHECK_STATUS' });
+      setOfflineUI(status && status.ready ? 'ready' : 'idle');
+    } catch {
+      setOfflineUI('idle');
+    }
+  }
+
+  async function saveForOffline(force) {
+    if (offlineBusy) return;
+    if (!navigator.onLine && !offlineReady) {
+      showToast('Cần kết nối mạng lần đầu để lưu sách offline.');
+      return;
+    }
+    setOfflineUI('loading', 'Đang lưu offline...');
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+      const res = await sendSWMessage({ type: 'CACHE_ALL', force: Boolean(force) });
+      if (res && res.ok) {
+        setOfflineUI('ready');
+        showToast(
+          force
+            ? 'Đã cập nhật bản đọc offline!'
+            : 'Đã lưu toàn bộ sách — sẵn sàng đọc trên máy bay!'
+        );
+      } else {
+        setOfflineUI('idle');
+        showToast('Chưa lưu đủ tệp. Vui lòng thử lại khi có mạng.');
+      }
+    } catch {
+      setOfflineUI(offlineReady ? 'ready' : 'idle');
+      showToast('Không thể lưu offline lúc này. Vui lòng thử lại.');
+    }
+  }
+
+  async function clearOfflineCache() {
+    if (offlineBusy) return;
+    try {
+      await sendSWMessage({ type: 'CLEAR_CACHE' });
+      setOfflineUI('idle');
+      showToast('Đã xóa dữ liệu đọc offline.');
+    } catch {
+      showToast('Không thể xóa dữ liệu offline.');
+    }
+  }
+
+  function initOfflineSupport() {
+    if (!('serviceWorker' in navigator) || !('caches' in window)) {
+      setOfflineUI('unsupported');
+      return;
+    }
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type === 'OFFLINE_PROGRESS' && offlineBusy) {
+        setOfflineUI('loading', `Đang lưu (${data.done}/${data.total})...`);
+      }
+    });
+
+    if (btnOffline) {
+      btnOffline.addEventListener('click', () => {
+        if (offlineReady && !navigator.onLine) {
+          showToast('Sách đã sẵn sàng đọc offline!');
+          return;
+        }
+        saveForOffline(offlineReady);
+      });
+    }
+
+    if (btnSettingsOffline) {
+      btnSettingsOffline.addEventListener('click', () => saveForOffline(offlineReady));
+    }
+
+    if (btnSettingsOfflineClear) {
+      btnSettingsOfflineClear.addEventListener('click', clearOfflineCache);
+    }
+
+    navigator.serviceWorker
+      .register('./sw.js', { scope: './' })
+      .then(() => refreshOfflineStatus())
+      .catch(() => setOfflineUI('unsupported'));
+  }
+
   // ================= INIT =================
   applySettings();
   renderCover();
   renderTOC();
   renderBookmarks();
+  initOfflineSupport();
   if (window.location.hash) {
     navigateFromHash();
   }
